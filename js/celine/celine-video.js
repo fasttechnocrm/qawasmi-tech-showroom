@@ -444,6 +444,9 @@
   }
 
   /* ---- drawing ---- */
+  var GH = new Float32Array(NA);
+  var HP = [0.5, 0.08],
+    hpOk = false;
   var GA = new Float32Array(NA),
     GB = new Float32Array(NA),
     GT = new Float32Array(NA);
@@ -490,6 +493,21 @@
         gl.uniform2f(U.fB, b.flip ? 1 : 0, 1);
       } else gl.uniform2f(U.fB, b.flip ? 1 : 0, 0);
     }
+    /* remember where her head is in the picture just drawn: during a move both clips are shifted
+       towards each other, so the head lies between the two measured places */
+    var mh = a.c.m;
+    if (mh) {
+      geom(mh, a.v.currentTime, a.flip, GH);
+      HP[0] = GH[0];
+      HP[1] = GH[1];
+      if (b && b.c.m) {
+        var uh = ease((t - fadeT) / fadeD);
+        geom(b.c.m, b.v.currentTime, b.flip, GH);
+        HP[0] = GH[0] + (HP[0] - GH[0]) * uh;
+        HP[1] = GH[1] + (HP[1] - GH[1]) * uh;
+      }
+      hpOk = true;
+    } else hpOk = false;
     gl.uniform1f(uW, b ? w : 0);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -642,6 +660,11 @@
         next: plan ? plan.e.c.k : null,
         map: !!M,
       };
+    },
+    /* where her head is right now, as fractions of the video frame: [centre x, top of head].
+       null when the clip has no motion map, so the caller keeps its fixed crop. */
+    head: function () {
+      return hpOk ? HP : null;
     },
     /* where the video frame sits relative to the 476x900 figure box of the engine */
     box: { x: -36.6, y: -45.8, w: 549.2, h: 976.4 },

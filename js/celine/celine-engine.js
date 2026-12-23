@@ -3858,7 +3858,18 @@
       var x = c.getContext("2d"),
         s = c.width;
       x.clearRect(0, 0, s, s);
-      x.drawImage(FIG, FACE.fc[0], FACE.fc[1], FACE.fc[2], FACE.fc[2], 0, 0, s, s);
+      /* the filmed clips frame her differently from the still picture: follow her head there */
+      var fx = FACE.fc[0],
+        fy = FACE.fc[1],
+        fs = FACE.fc[2],
+        hp = VON && CVID.head ? CVID.head() : null;
+      if (hp) {
+        /* a little room around her head, so her profile stays inside the circle when she turns */
+        fs = 114;
+        fx = CVID.box.x + hp[0] * CVID.box.w - fs / 2;
+        fy = CVID.box.y + hp[1] * CVID.box.h + 3;
+      }
+      x.drawImage(FIG, fx, fy, fs, fs, 0, 0, s, s);
     });
     root.classList.add("has-live");
   }
